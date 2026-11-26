@@ -334,7 +334,9 @@ const FuelSection: FC<{ vehicle: VehicleRow; fuel: FuelSummary }> = ({ vehicle, 
                 <td class="num mono">{e.odometer_km.toLocaleString('id-ID')}</td>
                 <td class="num mono">{e.liters !== null ? e.liters.toLocaleString('id-ID') : '—'}</td>
                 <td class="num mono">{e.total !== null ? e.total.toLocaleString('id-ID') : '—'}</td>
-                <td class="num mono">{e.km_per_liter !== null ? e.km_per_liter.toFixed(1) : '—'}</td>
+                <td class="num mono" title={e.chain_break ?? undefined}>
+                  {e.km_per_liter !== null ? e.km_per_liter.toFixed(1) : e.chain_break !== null ? 'awal' : '—'}
+                </td>
                 <td class="attach-cell">
                   {e.attachments.map((a) => (
                     <a href={`/attachments/${a.id}`} target="_blank" rel="noopener" title={a.filename} aria-label={a.filename}>

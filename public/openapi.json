@@ -276,7 +276,7 @@
       "get": {
         "tags": ["fuel"],
         "summary": "Odometer / fuel log with km/l calculations",
-        "description": "Entries newest first. `km_per_liter` is computed per fuel entry against the previous fuel entry (full-tank method). `avg_km_per_liter` spans first to last fill.",
+        "description": "Entries newest first. `km_per_liter` is computed per fuel entry against the previous fuel entry (full-tank method). `avg_km_per_liter` = total measured km / total measured liters over all chains; entries with `chain_break` start a new chain (no km/l, excluded from the average).",
         "parameters": [{ "$ref": "#/components/parameters/Id" }],
         "responses": {
           "200": {
@@ -304,7 +304,8 @@
                   "odometer_km": { "type": "integer" },
                   "liters": { "type": "number" },
                   "total": { "type": "integer", "description": "Rupiah paid" },
-                  "note": { "type": "string", "description": "e.g. station, fuel type" }
+                  "note": { "type": "string", "description": "e.g. station, fuel type" },
+                  "chain_break": { "type": "string", "description": "Set when fills since the previous entry went unrecorded; text = reason. Starts a new full-to-full chain: this entry gets no km/l and is excluded from the average." }
                 }
               },
               "example": { "date": "2026-06-04", "odometer_km": 48210, "liters": 8.5, "total": 110500, "note": "Pertamax, Shell Cibinong" }
@@ -617,7 +618,8 @@
           "liters": { "type": ["number", "null"] },
           "total": { "type": ["integer", "null"] },
           "note": { "type": ["string", "null"] },
-          "km_per_liter": { "type": ["number", "null"], "description": "vs previous fuel entry; null for first fill or plain readings" },
+          "chain_break": { "type": ["string", "null"], "description": "Non-null = fills before this entry went unrecorded (reason); starts a new chain" },
+          "km_per_liter": { "type": ["number", "null"], "description": "vs previous fuel entry; null for first fill, chain-break entries, or plain readings" },
           "attachments": { "type": "array", "items": { "$ref": "#/components/schemas/Attachment" } }
         }
       },

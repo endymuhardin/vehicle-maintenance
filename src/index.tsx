@@ -463,8 +463,8 @@ api.post('/vehicles/:id/odometer', async (c) => {
     throw new HTTPException(400, { message: 'liters and total must be provided together' })
   }
   const result = await c.env.DB.prepare(
-    'INSERT INTO odometer_logs (vehicle_id, date, odometer_km, liters, total, note) VALUES (?, ?, ?, ?, ?, ?)',
-  ).bind(vehicleId, date, odometerKm, liters, total, jsonOptString(body, 'note')).run()
+    'INSERT INTO odometer_logs (vehicle_id, date, odometer_km, liters, total, note, chain_break) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).bind(vehicleId, date, odometerKm, liters, total, jsonOptString(body, 'note'), jsonOptString(body, 'chain_break')).run()
   const id = result.meta.last_row_id as number
   const log = await fuelLog(c.env, vehicleId)
   const entry = log.entries.find((e) => e.id === id)

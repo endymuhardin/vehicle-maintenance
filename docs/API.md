@@ -88,7 +88,9 @@ for street shops that only do what you ask.
 Photos of odometer + fuel receipt → odometer km from the dashboard photo,
 date/liters/total from the receipt → `POST /api/vehicles/:id/odometer`, then
 archive the photos with `POST /api/odometer/:id/attachments` (multipart,
-field `files`). Full-tank refuels keep km/l accurate. A plain odometer
+field `files`). Full-tank refuels keep km/l accurate. If fills since the previous
+entry went unrecorded, pass `chain_break: "<reason>"` — the entry then starts
+a new chain (no km/l, excluded from the average). A plain odometer
 reading (no liters/total) is also valid anytime — it keeps km-based
 reminders fresh.
 
@@ -133,7 +135,7 @@ reminders fresh.
 | GET | `/api/attachments/:id` | download the file (binary) |
 | DELETE | `/api/attachments/:id` | remove an attachment (R2 object + metadata) |
 | GET | `/api/vehicles/:id/odometer` | fuel log + km/l + averages |
-| POST | `/api/vehicles/:id/odometer` | `{date, odometer_km, liters?, total?, note?}` |
+| POST | `/api/vehicles/:id/odometer` | `{date, odometer_km, liters?, total?, note?, chain_break?}` |
 | DELETE | `/api/odometer/:id` | remove a log entry + its attachments (rows and R2 objects) |
 | DELETE | `/api/items/:id` | remove a line item |
 | GET | `/api/vehicles/:id/plan` | maintenance plan + computed last-done/next-due/status |

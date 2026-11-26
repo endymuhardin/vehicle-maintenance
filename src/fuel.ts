@@ -8,6 +8,7 @@ export type OdometerLogRow = {
   liters: number | null
   total: number | null
   note: string | null
+  chain_break: string | null
 }
 
 export type FuelAttachment = {
@@ -20,7 +21,7 @@ export type FuelAttachment = {
 
 export type FuelEntry = OdometerLogRow & {
   // km/l vs the previous FUEL entry (full-tank method); null for the first
-  // fuel entry or plain odometer readings.
+  // fuel entry, a chain-break entry, or plain odometer readings.
   km_per_liter: number | null
   attachments: FuelAttachment[]
 }
@@ -53,21 +54,22 @@ export async function fuelLog(env: Env, vehicleId: number): Promise<FuelSummary>
 
   const entries: FuelEntry[] = []
   let prevFuelKm: number | null = null
-  let firstFuelKm: number | null = null
-  let lastFuelKm: number | null = null
-  let litersAfterFirst = 0
+  let measuredKm = 0
+  let measuredLiters = 0
   let totalFuelCost = 0
   let totalLiters = 0
 
   for (const row of results) {
     let kmPerLiter: number | null = null
+    // A chain break (unrecorded fills before this entry) starts a new chain,
+    // even on a plain odometer reading.
+    if (row.chain_break !== null) prevFuelKm = null
     if (row.liters !== null) {
       if (prevFuelKm !== null && row.odometer_km > prevFuelKm) {
         kmPerLiter = (row.odometer_km - prevFuelKm) / row.liters
-        litersAfterFirst += row.liters
+        measuredKm += row.odometer_km - prevFuelKm
+        measuredLiters += row.liters
       }
-      if (firstFuelKm === null) firstFuelKm = row.odometer_km
-      lastFuelKm = row.odometer_km
       prevFuelKm = row.odometer_km
       totalFuelCost += row.total ?? 0
       totalLiters += row.liters
@@ -75,10 +77,8 @@ export async function fuelLog(env: Env, vehicleId: number): Promise<FuelSummary>
     entries.push({ ...row, km_per_liter: kmPerLiter, attachments: attachmentsByLog.get(row.id) ?? [] })
   }
 
-  const avg =
-    firstFuelKm !== null && lastFuelKm !== null && lastFuelKm > firstFuelKm && litersAfterFirst > 0
-      ? (lastFuelKm - firstFuelKm) / litersAfterFirst
-      : null
+  // Sum of measured intervals across all chains.
+  const avg = measuredLiters > 0 ? measuredKm / measuredLiters : null
 
   entries.reverse()
   return { entries, avg_km_per_liter: avg, total_fuel_cost: totalFuelCost, total_liters: totalLiters }

@@ -70,6 +70,7 @@ CREATE TABLE odometer_logs (
   liters REAL,                 -- fuel volume
   total INTEGER,               -- rupiah paid
   note TEXT,                   -- e.g. station, fuel type
+  chain_break TEXT,            -- NULL = continues full-to-full chain; else why fills went unrecorded (no km/l, excluded from avg)
   CHECK ((liters IS NULL) = (total IS NULL))
 );
 
